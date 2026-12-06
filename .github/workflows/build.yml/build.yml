@@ -1,0 +1,37 @@
+
+name: Build Pocket Wrestling PSP
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get game files
+        uses: actions/checkout@v4
+
+      - name: Build PSP game
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/src" \
+            -w /src \
+            ghcr.io/pspdev/pspdev:latest \
+            make
+
+      - name: Check PSP game
+        run: test -s EBOOT.PBP
+
+      - name: Save PSP game
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pocket-Wrestling-PSP
+          path: EBOOT.PBP
+          if-no-files-found: error
+          retention-days: 14
